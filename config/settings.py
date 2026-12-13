@@ -9,7 +9,12 @@ DEBUG = os.getenv("ZARRIN_DEBUG", "1") == "1"
 SECRET_KEY = os.getenv("ZARRIN_SECRET_KEY", "django-insecure-local-zarrin-development-only")
 if not DEBUG and "ZARRIN_SECRET_KEY" not in os.environ:
     raise RuntimeError("Set ZARRIN_SECRET_KEY for production.")
-ALLOWED_HOSTS = os.getenv("ZARRIN_HOSTS", "localhost,127.0.0.1,[::1],testserver").split(",")
+ALLOWED_HOSTS = [
+    "localhost",
+    "127.0.0.1",
+    "daftare-tala.mykaman.ir",
+    "www.daftare-tala.mykaman.ir",
+]
 INSTALLED_APPS = [
     "django.contrib.admin", "django.contrib.auth", "django.contrib.contenttypes",
     "django.contrib.sessions", "django.contrib.messages", "django.contrib.staticfiles",
@@ -17,7 +22,10 @@ INSTALLED_APPS = [
     "apps.inventory", "apps.invoices", "apps.settlements", "apps.accounting", "apps.reports",
 ]
 MIDDLEWARE = [
-    "django.middleware.security.SecurityMiddleware", "django.contrib.sessions.middleware.SessionMiddleware",
+    "django.middleware.security.SecurityMiddleware",
+    'whitenoise.middleware.WhiteNoiseMiddleware',   # ← add
+
+    "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware", "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware", "apps.core.fiscal.FiscalYearMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
