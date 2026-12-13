@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% load ui %}
+{% block content %}
+<div class="page-heading"><div><h1>{{ title }}</h1>{% if invoice %}<p>فاکتور {{ invoice.number }} · {{ invoice.contact.name }} · مانده {% if invoice.gold_purity %}{{ remaining|number }} گرم با عیار {{ invoice.gold_purity|fa }}{% else %}{% money remaining invoice.currency %}{% endif %}</p>{% endif %}</div></div>
+<form method="post" {% if invoice %}data-document-currency="{{ invoice.currency }}"{% endif %}>{% csrf_token %}
+  {% if form %}<section class="card form-panel">{% include "fields.html" %}</section>{% endif %}
+  <section class="card form-panel" data-formset="{{ formset.prefix }}" data-empty-token="__prefix__" {% if invoice.gold_purity %}data-gold-obligation{% endif %}>
+    {{ formset.management_form }}{{ formset.non_form_errors }}
+    <div data-rows>{% for row in formset %}{% include "batch_row.html" with row=row index=forloop.counter %}{% endfor %}</div>
+    <template data-empty>{% include "batch_row.html" with row=formset.empty_form %}</template>
+    <button class="button secondary" type="button" data-add>{% icon 'plus' 18 %} {{ add_label }}</button>
+  </section>
+  <div class="form-actions"><button class="button primary" type="submit">{% icon 'check' 18 %} ثبت سند</button></div>
+</form>
+{% endblock %}
+

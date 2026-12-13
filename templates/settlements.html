@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% load ui %}
+{% block content %}
+<div class="page-heading"><div><h1>تسویه‌ها</h1><p>دریافت و پرداخت وجه، دلار و طلا</p></div>{% if perms.settlements.add_settlement %}<a class="button primary" href="{% url 'new_settlement' %}">{% icon 'plus' 18 %} دریافت یا پرداخت مستقل</a>{% endif %}</div>
+<section class="card"><form class="filters" method="get">{% include "fields.html" with form=filters %}<label class="filter-field">نوع تسویه<select name="kind"><option value="">همه</option>{% for value, name in instruments %}<option value="{{ value }}" {% if request.GET.kind == value %}selected{% endif %}>{{ name }}</option>{% endfor %}</select></label><button class="button secondary">اعمال فیلتر</button></form>{% include "settlement_table.html" %}</section>
+{% endblock %}
+

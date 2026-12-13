@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% load ui %}{% block content %}
+<div class="page-heading"><h1>{{ title }}</h1>{% if back %}<a class="button secondary" href="{{ back }}">بازگشت</a>{% endif %}</div>
+{% if note %}<p class="note">{{ note }}</p>{% endif %}
+<form method="post" enctype="multipart/form-data" class="card form-panel" {% if weight_preview or settlement_form %}data-row{% endif %}>{% csrf_token %}{% include "fields.html" %}{% if weight_preview %}<output class="weight-preview" data-weight-preview="{% url 'weight_preview' %}" aria-live="polite"></output>{% endif %}<div class="form-actions"><button class="button primary" type="submit">{% icon 'check' 18 %} ذخیره اطلاعات</button></div></form>
+{% endblock %}
+

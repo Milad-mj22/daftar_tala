@@ -1,0 +1,18 @@
+{% load ui %}
+<div class="share-fields" data-share-panel {% if not share %}hidden{% endif %}>
+  <p class="share-note">هر کسی که لینک را داشته باشد می‌تواند این نسخه را بدون ورود ببیند.</p>
+  <div class="note share-local" data-share-local {% if not share.local_only %}hidden{% endif %}>این نشانی روی همین دستگاه باز می‌شود. برای ارسال به دستگاه دیگر، {{ app_name }} باید نشانی قابل دسترس داشته باشد.</div>
+  <label for="share-link">لینک مشاهده</label>
+  <div class="share-link-row">
+    <input id="share-link" type="url" dir="ltr" value="{{ share.url }}" readonly data-share-link>
+    <button class="button secondary" type="button" data-share-copy="link">کپی لینک</button>
+  </div>
+  <label for="share-message">متن آماده ارسال</label>
+  <textarea id="share-message" rows="4" data-share-message>{{ share.message }}</textarea>
+  <div class="actions">
+    <button class="button primary" type="button" data-share-copy="message">کپی متن</button>
+    <button class="button secondary" type="button" data-share-native hidden>{% icon 'share' 17 %} ارسال</button>
+  </div>
+  <a class="text-link" href="{% url 'shared_documents' %}">مدیریت لینک‌های من</a>
+</div>
+

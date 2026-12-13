@@ -1,0 +1,13 @@
+{% if not adding_row and not hide_non_field_errors %}{{ form.non_field_errors }}{% endif %}
+{% for field in form.hidden_fields %}{{ field }}{% if not adding_row %}{{ field.errors }}{% endif %}{% endfor %}
+<div class="fields">
+{% for field in form.visible_fields %}
+  {% if field.name == "DELETE" %}<span hidden>{{ field }}</span>
+  {% else %}<div class="field {% if field.field.widget.input_type == 'checkbox' and not field.field.widget.allow_multiple_selected %}check-field{% endif %} {% if field.name == 'notes' or field.name == 'reason' or field.name == 'address' or field.name == 'roles' or field.name == 'transfers' %}wide{% endif %}">
+    {% if field.field.widget.input_type == 'checkbox' and not field.field.widget.allow_multiple_selected %}<label class="check-label">{{ field }}{{ field.label }}</label>
+    {% else %}{{ field.label_tag }}{{ field }}{% endif %}
+    {% if field.help_text %}<small class="help">{{ field.help_text }}</small>{% endif %}{% if not adding_row %}{{ field.errors }}{% endif %}
+  </div>{% endif %}
+{% endfor %}
+</div>
+

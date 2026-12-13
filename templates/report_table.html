@@ -1,0 +1,2 @@
+{% load ui %}<div class="table-wrap"><table><thead><tr>{% for cell in header %}<th>{{ cell }}</th>{% endfor %}</tr></thead><tbody>
+{% for row in rows %}<tr>{% for cell in row %}<td>{% if cell.currency %}{% money cell "" False %}{% elif cell.year %}{{ cell|jalali }}{% elif cell.as_tuple %}{{ cell|number }}{% elif cell is None %}—{% else %}{{ cell|default_if_none:"—"|fa }}{% endif %}</td>{% endfor %}</tr>{% empty %}<tr><td colspan="{{ header|length|default:1 }}" class="empty-cell">داده‌ای برای این گزارش وجود ندارد.</td></tr>{% endfor %}</tbody></table></div>

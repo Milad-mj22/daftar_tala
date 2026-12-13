@@ -1,0 +1,7 @@
+{% load ui %}
+<dialog class="share-dialog" data-share-dialog aria-labelledby="share-dialog-title">
+  <header class="share-dialog-header"><h2 id="share-dialog-title">اشتراک‌گذاری</h2><form method="dialog"><button class="icon-button" aria-label="بستن" autofocus>{% icon 'close' 17 %}</button></form></header>
+  <p class="share-status" data-share-status role="status"></p>
+  {% include "share_fields.html" %}
+</dialog>
+

@@ -1,0 +1,6 @@
+Django>=5.2.16,<5.3
+jdatetime>=6,<7
+Pillow>=11,<13
+python-dotenv>=1.2,<2
+tzdata
+

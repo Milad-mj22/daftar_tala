@@ -1,0 +1,27 @@
+{% load ui %}
+<footer class="market-footer" aria-label="قیمت آنلاین طلا">
+  <div class="market-inner">
+    <a class="market-source" href="https://talasanj.info" target="_blank" rel="noopener noreferrer">{% icon 'logo' 16 %} <span>قیمت‌ها از طلاسنج</span></a>
+    {% if talasanj_api_enabled %}
+      <div class="market-rates" data-market-prices="{% url 'market_prices' %}">
+        <div class="market-viewport" id="market-ticker" tabindex="0" aria-label="نوار قیمت و زمان به‌روزرسانی">
+          <div class="market-track" data-market-track>
+            <div class="market-strip" data-market-strip>
+              <div class="market-rate"><span>هر گرم طلای ۱۸ عیار</span> <strong><bdi dir="ltr" data-gram-price>—</bdi> <small data-market-unit>{{ market_currency }}</small></strong><small class="money-words" data-gram-words></small></div>
+              <div class="market-rate"><span>مظنه هر مثقال آب‌شده</span> <strong><bdi dir="ltr" data-mithqal-price>—</bdi> <small data-market-unit>{{ market_currency }}</small></strong><small class="money-words" data-mithqal-words></small></div>
+              <div class="market-timestamp" role="status"><time data-market-time></time><span data-market-status>در حال دریافت نرخ</span></div>
+            </div>
+          </div>
+        </div>
+        <button type="button" class="market-control" data-market-pause hidden aria-controls="market-ticker" aria-pressed="false" aria-label="توقف حرکت نوار" title="توقف حرکت نوار">{% icon 'pause' 15 %}</button>
+      </div>
+    {% else %}
+      <details class="market-widget-panel">
+        <summary>نرخ‌های ویجت به تومان</summary>
+        <iframe class="market-widget" src="https://talasanj.info/widget?items=gram18,mazaneh&amp;theme=light"
+          title="قیمت هر گرم طلای ۱۸ عیار و مظنه هر مثقال آب‌شده از طلاسنج" sandbox="allow-scripts allow-same-origin allow-popups"
+          referrerpolicy="no-referrer" loading="lazy"></iframe>
+      </details>
+    {% endif %}
+  </div>
+</footer>

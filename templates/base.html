@@ -1,0 +1,72 @@
+{% load static ui %}<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#142622">
+  <title>{% if title %}{{ title }} | {% endif %}{{ app_name }}</title>
+  <link rel="stylesheet" href="{% static 'css/app.css' %}?v=13">
+  <script defer src="{% static 'js/app.js' %}?v=13"></script>
+</head>
+<body data-base-currency="{{ shop.currency }}" data-app-name="{{ app_name }}">
+{{ money_words_dictionary|json_script:"money-words-dictionary" }}
+<a class="skip" href="#main">رفتن به محتوای اصلی</a>
+<div class="layout">
+  <aside class="sidebar" id="sidebar" aria-label="منوی اصلی">
+    <a class="brand" href="{% url 'dashboard' %}">
+      <span class="brand-mark">{% if shop.logo %}<img src="{{ shop.logo.url }}" alt="">{% else %}{% icon 'logo' 25 %}{% endif %}</span>
+      <span><strong>{{ app_name }}<span class="brand-dot">.</span></strong><small>حسابداری تخصصی طلا</small></span>
+    </a>
+    {% with route=request.resolver_match.url_name %}
+    <nav class="navigation">
+      <p class="nav-title">میز کار</p>
+      {% if perms.invoices.view_invoice %}<a class="{% if route == 'dashboard' %}selected{% endif %}" href="{% url 'dashboard' %}">{% icon 'dashboard' %}<span>داشبورد</span></a>
+      <a class="{% if route == 'invoices' or route == 'invoice' or route == 'new_invoice' %}selected{% endif %}" href="{% url 'invoices' %}">{% icon 'invoice' %}<span>فاکتورها</span></a>{% endif %}
+      {% if perms.contacts.view_contact %}<a class="{% if route == 'contacts' or route == 'contact' or route == 'new_contact' or route == 'edit_contact' %}selected{% endif %}" href="{% url 'contacts' %}">{% icon 'people' %}<span>طرف حساب‌ها</span></a>{% endif %}
+      {% if perms.settlements.view_settlement %}<a class="{% if route == 'settlements' or route == 'settlement' or route == 'new_settlement' or route == 'settle_invoice' %}selected{% endif %}" href="{% url 'settlements' %}">{% icon 'wallet' %}<span>تسویه‌ها</span></a>{% endif %}
+      <p class="nav-title">مدیریت و تحلیل</p>
+      {% if perms.inventory.view_movement %}<a class="{% if route == 'inventory' or route == 'new_movement' or route == 'quote' %}selected{% endif %}" href="{% url 'inventory' %}">{% icon 'stock' %}<span>موجودی طلا</span></a>{% endif %}
+      {% if perms.conversions.view_conversion %}<a class="{% if route == 'conversions' or route == 'new_conversion' %}selected{% endif %}" href="{% url 'conversions' %}">{% icon 'swap' %}<span>تبدیل عیار</span></a>{% endif %}
+      <a class="{% if route == 'reports' %}selected{% endif %}" href="{% url 'reports' %}">{% icon 'report' %}<span>گزارش‌ها</span></a>
+      {% if perms.core.view_shop %}<a class="{% if route == 'preferences' or route == 'preference_section' or route == 'edit_preference' %}selected{% endif %}" href="{% url 'preferences' %}">{% icon 'settings' %}<span>تنظیمات</span></a>{% endif %}
+    </nav>
+    {% endwith %}
+    <div class="sidebar-foot">
+      <span class="avatar">{{ request.user.get_username|slice:":1"|upper }}</span>
+      <span class="user-label"><strong>{{ request.user.get_full_name|default:request.user.get_username }}</strong><small>{% if request.user.is_superuser %}مدیر سیستم{% else %}کاربر سیستم{% endif %}</small></span>
+      <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="logout" type="submit" aria-label="خروج" title="خروج">{% icon 'logout' 18 %}</button></form>
+    </div>
+  </aside>
+  <button class="scrim" type="button" aria-label="بستن منو" data-menu-close></button>
+  <div class="workspace">
+    <header class="topbar">
+      <div class="breadcrumb"><button class="icon-button mobile-nav" type="button" data-menu-open aria-label="باز کردن منو" aria-expanded="false">{% icon 'menu' %}</button><span>میز کار</span>{% icon 'left' 13 %}<strong>{{ title }}</strong></div>
+      <div class="top-actions">
+        {% if request.fiscal_year %}<a class="fiscal-chip" href="{% url 'fiscal_years' %}" aria-label="تغییر سال مالی {{ request.fiscal_year.name }}">{% icon 'calendar' 16 %}<span>{{ request.fiscal_year.name }}</span>{% icon 'down' 13 %}</a>{% endif %}
+        {% if today %}<span class="date-chip">{% icon 'calendar' 17 %}<time datetime="{{ today|date:'Y-m-d' }}">{{ today|jalali }}</time></span>{% endif %}
+        {% if perms.invoices.add_invoice %}<a class="button primary compact" href="{% url 'new_invoice' %}">{% icon 'plus' 18 %}<span>صدور فاکتور</span></a>{% endif %}
+      </div>
+    </header>
+    <main class="main" id="main">
+      {% for message in messages %}
+        {% if message.extra_tags == "fiscal-year-created" %}
+          <div class="flash success" role="status" data-fiscal-success-fallback>{% icon 'check' 18 %}{{ message }}</div>
+          <dialog class="fiscal-success-dialog" data-fiscal-success aria-labelledby="fiscal-success-title" aria-describedby="fiscal-success-message">
+            <div class="fiscal-success-icon">{% icon 'check' 24 %}</div>
+            <h2 id="fiscal-success-title">سال مالی ایجاد شد</h2>
+            <p id="fiscal-success-message">{{ message }}</p>
+            <form method="dialog" class="form-actions"><button type="submit" class="button primary" autofocus>متوجه شدم</button></form>
+          </dialog>
+        {% else %}
+          <div class="flash {{ message.tags }}" role="status">{% icon 'check' 18 %}{{ message }}</div>
+        {% endif %}
+      {% endfor %}
+      {% block content %}{% endblock %}
+      <div class="workspace-footer"><span>{{ app_name }} | حسابداری تخصصی طلا</span>{% if shop.name != app_name %}<span>{{ shop.name }}</span>{% endif %}</div>
+    </main>
+    {% if request.user.is_authenticated %}{% include "market_footer.html" %}{% endif %}
+  </div>
+</div>
+</body>
+</html>
+

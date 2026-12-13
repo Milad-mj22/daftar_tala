@@ -1,0 +1,7 @@
+{% load ui %}
+<section class="repeat-row" data-row {% if row.DELETE.value %}hidden{% endif %}>
+  <div class="repeat-head"><strong>ردیف <span data-index>{{ index|fa }}</span></strong><button class="icon-button danger" type="button" data-remove aria-label="حذف ردیف">{% icon 'close' 18 %}</button></div>
+  {% include "fields.html" with form=row %}
+  {% if weight_preview %}<output class="weight-preview" data-weight-preview="{% url 'weight_preview' %}" aria-live="polite"></output>{% endif %}
+</section>
+

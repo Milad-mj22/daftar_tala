@@ -1,0 +1,18 @@
+{% load ui %}
+<section class="repeat-row" data-row data-invoice-rate-url="{% url 'invoice_gram_rate' 0 %}" {% if row.DELETE.value %}hidden{% endif %}>
+  <div class="repeat-head"><strong>کالا <span data-index>{{ index|fa }}</span></strong><button class="icon-button danger" type="button" data-remove aria-label="حذف کالا">{% icon 'close' 18 %}</button></div>
+  {% include "fields.html" with form=row %}
+  <p class="form-hint" data-invoice-rate-status aria-live="polite"></p>
+  <div class="invoice-line-preview" data-invoice-line-preview="{% url 'invoice_line_preview' %}" aria-live="polite">
+    <div><span>وزن معادل به گرم</span><strong data-line-grams>—</strong><small data-line-equivalent></small></div>
+    <div><span>مبلغ این ردیف</span><strong data-line-money>—</strong><small class="money-words" data-line-money-words></small></div>
+    <p class="form-hint" data-line-preview-status></p>
+  </div>
+  <div class="modifiers" data-formset="{{ modifiers.prefix }}" data-empty-token="__prefix__">
+    {{ modifiers.management_form }}{% if not adding_row %}{{ modifiers.non_form_errors }}{% endif %}
+    <div data-rows>{% for modifier in modifiers %}{% include "charge_row.html" with modifier=modifier %}{% endfor %}</div>
+    <template data-empty>{% include "charge_row.html" with modifier=modifiers.empty_form nested=True %}</template>
+    <button class="button quiet" type="submit" name="add_row" value="{{ modifiers.prefix }}" formnovalidate data-add>{% icon 'plus' 16 %} افزودن اجرت، سود یا درصد</button>
+  </div>
+</section>
+

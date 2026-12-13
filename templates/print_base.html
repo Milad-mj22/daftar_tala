@@ -1,0 +1,44 @@
+{% load static ui %}<!doctype html>
+<html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{{ title }} | {{ print_issuer.name|default:shop.name }}</title>
+{% if public_share %}<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">{% endif %}
+<style>
+@page{size:{{ paper }}{% if landscape %} landscape{% endif %};margin:7mm}
+@font-face{font-family:Vazirmatn;src:url("{% if pdf_font %}data:font/woff2;base64,{{ pdf_font }}{% else %}{% static 'fonts/vazirmatn.woff2' %}{% endif %}") format("woff2");font-weight:100 900;font-display:swap}
+*{box-sizing:border-box}
+body{margin:0;font:9pt Vazirmatn,Tahoma,sans-serif;color:#142520;background:#f2f4ef}
+main{background:white;margin:1.5rem auto;padding:7mm;max-width:{% if landscape %}{% if paper == 'A5' %}210mm{% else %}297mm{% endif %}{% elif paper == 'A5' %}148mm{% else %}210mm{% endif %}}
+h1{font-size:15pt;margin:0}
+h2{font-size:10pt;margin:0}
+p{margin:.35em 0;white-space:pre-line}
+.header{display:flex;justify-content:space-between;align-items:center;gap:9px;padding-bottom:8px;border-bottom:2px solid #285445}
+.shop{display:flex;gap:7px;align-items:center}
+.shop img{max-width:16mm;max-height:16mm}
+.shop svg{color:#99702b}
+.meta{display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;background:#eef3ef;padding:6px;margin:9px 0}
+.table-wrap{overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:{% if paper == 'A5' %}6.5pt{% else %}8pt{% endif %};line-height:1.35}
+th,td{text-align:right;border:1px solid #c8d3cd;padding:3px;overflow-wrap:anywhere;vertical-align:top}
+thead{display:table-header-group}
+thead th{white-space:nowrap;overflow-wrap:normal;word-break:normal}
+th{background:#e8f0eb}
+td small{display:block;color:#52675e}
+tfoot th{background:#f4efe4}
+.totals{display:flex;flex-wrap:wrap;gap:5px 14px;margin:9px 0}
+.totals div{display:flex;gap:6px}
+.signatures{display:flex;justify-content:space-around;min-height:24mm;padding-top:10px;border-top:1px dashed #9cac9f;margin-top:9px;break-inside:avoid}
+.tools{margin:1rem auto;max-width:210mm;padding:0 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tools a,.tools button{background:#213b32;border:0;border-radius:6px;color:white;text-decoration:none;padding:7px 12px;font:inherit;cursor:pointer}
+.error{color:#9e211a}
+.empty-cell{text-align:center}
+.share-document-label{color:#52675e;font-size:8pt;margin-bottom:7px}
+.header,.meta,tr,.totals{break-inside:avoid}
+@media print{body{background:white;-webkit-print-color-adjust:exact;print-color-adjust:exact}main{padding:0;margin:0;max-width:none}.tools{display:none}.table-wrap{overflow:visible}}
+.money-words{display:block;color:#52675e;font-size:.83em;font-weight:400}
+</style></head>
+<body>{% if not exporting and not public_share %}<nav class="tools">
+<button onclick="window.print()" type="button">چاپ / ذخیره به PDF</button>{% block tool_links %}{% endblock %}
+{% if pdf_error %}<p class="error" role="status">ساخت فایل PDF در سرور در دسترس نبود. از گزینه چاپ و ذخیره به PDF استفاده کنید.</p>{% endif %}</nav>{% endif %}
+<main><header class="header"><div class="shop">{% if pdf_logo %}<img src="data:image/png;base64,{{ pdf_logo }}" alt="">{% elif not exporting %}{% if print_logo_url %}<img src="{{ print_logo_url }}" alt="">{% elif print_issuer %}{% icon 'logo' 36 %}{% elif shop.logo %}<img src="{{ shop.logo.url }}" alt="">{% else %}{% icon 'logo' 36 %}{% endif %}{% else %}{% icon 'logo' 36 %}{% endif %}<div>{% with issuer=print_issuer|default:shop %}<h2>{{ issuer.name }}</h2>{% if issuer.address %}<p>{{ issuer.address }}</p>{% endif %}{% if issuer.phone %}<p>{{ issuer.phone|fa }}</p>{% endif %}{% endwith %}</div></div><h1>{% block print_title %}{{ title }}{% endblock %}</h1></header>
+{% if public_share %}<p class="share-document-label">نسخه اشتراک‌گذاری‌شده از {{ app_name }}</p>{% endif %}
+{% block print_content %}{% endblock %}</main></body></html>
+

@@ -1,0 +1,4 @@
+{% extends "print_base.html" %}{% load ui %}
+{% block tool_links %}<a href="{% url 'reports' %}?kind={{ kind }}">گزارش‌ها</a>{% endblock %}
+{% block print_content %}<div class="meta"><span>{{ request.fiscal_year.name }}</span><span>{% if filter_start %}از {{ filter_start|jalali }}{% endif %}{% if filter_end %} تا {{ filter_end|jalali }}{% endif %}</span><span>{{ rows|length|fa }} ردیف</span></div>{% include "report_table.html" %}{% endblock %}
+

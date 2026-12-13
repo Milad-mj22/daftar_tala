@@ -1,0 +1,6 @@
+{% load ui %}
+<div class="charge-row" data-row {% if modifier.DELETE.value %}hidden{% endif %}>
+  {% include "fields.html" with form=modifier %}
+  <button class="icon-button danger" type="button" data-remove aria-label="حذف درصد">{% icon 'close' 17 %}</button>
+</div>
+

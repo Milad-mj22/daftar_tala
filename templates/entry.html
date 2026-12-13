@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% load ui %}{% block content %}
+<div class="page-heading"><div><h1>{{ record.get_kind_display }}</h1><p>سند حساب {{ record.pk|fa }} · {{ record.date|jalali }}</p></div>{% if perms.contacts.view_contact %}<a class="button secondary" href="{% url 'contact' record.contact_id %}">گردش حساب {{ record.contact.name }}</a>{% endif %}</div>
+<section class="card details-grid"><div><span>طرف حساب</span><strong>{{ record.contact.name }}</strong></div><div><span>واریز به حساب / کسر از حساب</span><strong class="{{ record.amount|signed }}">{% if record.instrument == 'gold' %}{{ record.amount|number }} گرم با عیار {{ record.purity|fa }}{% elif record.instrument == 'usd' %}{% money record.amount "دلار" %}{% else %}{% money record.amount record.currency %}{% endif %}</strong></div><div><span>ثبت‌کننده</span><strong>{{ record.created_by|default:"—" }}</strong></div><div><span>توضیحات</span><strong>{{ record.notes|default:"—" }}</strong></div>
+{% if record.invoice and perms.invoices.view_invoice %}<div><span>فاکتور</span><a href="{% url 'invoice' record.invoice_id %}">{{ record.invoice.number }}</a></div>{% endif %}
+{% if record.settlement and perms.settlements.view_settlement %}<div><span>تسویه</span><a href="{% url 'settlement' record.settlement_id %}">{{ record.settlement.method }} · {{ record.settlement_id|fa }}</a></div>{% endif %}
+{% if record.conversion and perms.conversions.view_conversion %}<div><span>تبدیل عیار</span><a href="{% url 'conversions' %}#conversion-{{ record.conversion_id }}">{{ record.conversion_id|fa }}</a></div>{% endif %}
+{% if record.reversal_of_id %}<div><span>سند اصلی</span><a href="{% url 'entry' record.reversal_of_id %}">{{ record.reversal_of_id|fa }}</a></div>{% endif %}</section>
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-heading"><h1>لینک اشتراک‌گذاری آماده است</h1></div>
+<section class="card form-panel share-ready">
+  <h2>{{ share.title }}</h2>
+  <p class="share-status" data-share-status role="status"></p>
+  {% include "share_fields.html" %}
+</section>
+{% endblock %}
+

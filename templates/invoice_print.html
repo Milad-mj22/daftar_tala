@@ -1,0 +1,17 @@
+{% extends "print_base.html" %}{% load ui %}
+{% block tool_links %}<a href="{% url 'invoice' document.pk %}">جزئیات</a><a href="?paper=A4">A4</a><a href="?paper=A5">A5</a><a href="?paper={{ paper }}&amp;format=pdf">دریافت PDF</a>{% endblock %}
+{% block print_title %}فاکتور {{ document.get_kind_display }}{% endblock %}
+{% block print_content %}
+<div class="meta"><span>شماره <bdi>{{ document.number }}</bdi></span><span>تاریخ {{ document.date|jalali }} · {{ document.created_at|date:"H:i"|fa }}</span><span>{% if document.voided_at %}ابطال شده{% else %}ثبت شده{% endif %}</span></div>
+<p>{% if document.kind == 'sale' %}خریدار{% else %}فروشنده{% endif %} {{ print_contact.name }}{% if print_contact.phone %} · تلفن {{ print_contact.phone|fa }}{% endif %}{% if print_contact.national_id %} · کد ملی {{ print_contact.national_id|fa }}{% endif %}</p>
+{% if print_contact.address %}<p>آدرس {{ print_contact.address }}</p>{% endif %}
+{% include "invoice_lines.html" %}
+<div class="totals"><div>وزن تبدیل‌شده به عیار ۷۵۲ <strong>{% weight base_752 shop %} گرم</strong></div><div>درصد طلایی <strong>{% weight fees_752 shop %} گرم</strong></div><div>وزن نهایی عیار ۷۵۲ <strong>{% weight total_752 shop %} گرم</strong></div></div>
+<div class="totals">{% for purity, grams in weights.items %}<div>عیار {{ purity|fa }} <strong>{% weight grams shop %} گرم</strong></div>{% endfor %}</div>
+{% if document.gold_vat_rate is not None %}<div class="totals"><div>مأخذ ارزش افزوده <strong>{% money taxable_total document.currency %}</strong></div><div>نرخ <strong>{{ document.gold_vat_rate|number }}٪</strong></div><div>مالیات و عوارض <strong>{% money gold_vat_total document.currency %}</strong></div></div>{% endif %}
+<div class="totals"><div>مبلغ پایه <strong>{% money base document.currency False %}</strong></div><div>اجرت <strong>{% money charges|lookup:"labor" document.currency False %}</strong></div><div>سود <strong>{% money charges|lookup:"profit" document.currency False %}</strong></div><div>تخفیف <strong>{% money charges|lookup:"discount" document.currency False %}</strong></div><div>مالیات <strong>{% money charges|lookup:"tax" document.currency False %}</strong></div></div>
+<div class="totals"><div>اعمال‌شده <strong>{% if document.gold_purity %}{{ paid|number }} گرم با عیار {{ document.gold_purity|fa }}{% else %}{% money paid document.currency %}{% endif %}</strong></div><div>مانده <strong>{% if document.gold_purity %}{{ remaining|number }} گرم با عیار {{ document.gold_purity|fa }}{% else %}{% money remaining document.currency %}{% endif %}</strong></div></div>
+{% if document.notes %}<p>{{ document.notes }}</p>{% endif %}
+<div class="signatures"><strong>امضای تحویل‌دهنده</strong><strong>امضای تحویل‌گیرنده</strong></div>
+{% endblock %}
+

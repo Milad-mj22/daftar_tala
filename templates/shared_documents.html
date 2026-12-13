@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% load ui %}
+{% block content %}
+<div class="page-heading"><div><h1>{{ title }}</h1><p>لینک‌هایی که با حساب شما ساخته شده‌اند.</p></div></div>
+<section class="card"><div class="table-wrap">
+<table><thead><tr><th>سند</th><th>تاریخ ساخت</th><th>وضعیت</th><th>عملیات</th></tr></thead>
+<tbody>{% for document in documents %}
+<tr><td>{{ document.title }}</td><td>{{ document.created_at|jalali }}</td><td>{% if document.revoked_at %}<span class="badge muted">غیرفعال</span>{% else %}<span class="badge good">فعال</span>{% endif %}</td><td>
+{% if not document.revoked_at %}<form method="post" action="{% url 'revoke_share' document.pk %}">{% csrf_token %}<button class="button danger-button">غیرفعال‌کردن لینک</button></form>{% endif %}
+</td></tr>
+{% empty %}<tr><td class="empty-cell" colspan="4">هنوز لینکی ایجاد نکرده‌اید.</td></tr>{% endfor %}</tbody></table>
+</div></section>
+{% endblock %}
+

@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% load ui %}{% block content %}
+<div class="page-heading"><div><h1>تنظیمات</h1><p>مشخصات فروشگاه، دقت محاسبات و اطلاعات پایه</p></div>{% if request.user.is_staff %}<a class="button secondary" href="{% url 'admin:index' %}">{% icon 'people' 18 %} مدیریت کاربران</a>{% endif %}</div>
+<nav class="settings-links">{% for key, section in sections.items %}<a class="card" href="{% url 'preference_section' key %}"><span class="section-icon">{% icon 'settings' 18 %}</span>{{ section.0 }}{% icon 'left' 16 %}</a>{% endfor %}</nav>
+<form method="post" enctype="multipart/form-data" class="card form-panel">{% csrf_token %}<h2>فروشگاه و چاپ</h2>{% include "fields.html" %}{% if perms.core.change_shop %}<div class="form-actions"><button class="button primary">ذخیره تنظیمات</button></div>{% endif %}</form>
+{% if audit_log %}<section class="card stacked"><div class="card-head"><h2>تاریخچه تغییرات</h2></div>{% include "audit.html" %}</section>{% endif %}
+{% endblock %}

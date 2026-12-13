@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% load ui %}
+{% block content %}
+<div class="page-heading"><div><h1>سال‌های مالی</h1><p>سال مالی موردنظر را برای ثبت سند و مشاهده گزارش انتخاب کنید.</p></div>
+{% if perms.core.add_fiscalyear %}<a class="button primary" href="{% url 'new_fiscal_year' %}">{% icon 'plus' 18 %} سال مالی جدید</a>{% endif %}</div>
+<section class="card"><div class="table-wrap">
+<table><thead><tr><th>نام سال مالی</th><th>شروع</th><th>پایان</th><th>مبدأ افتتاحیه</th><th>نرخ ارزش افزوده</th><th>عملیات</th></tr></thead><tbody>
+{% for year in years %}<tr><td><strong>{{ year.name }}</strong> {% if request.fiscal_year.pk == year.pk %}<span class="badge good">انتخاب‌شده</span>{% endif %}</td><td>{{ year.starts_on|jalali }}</td><td>{{ year.ends_on|jalali }}</td><td>{{ year.source|default:"—" }}{% for key, label in transfer_choices %}{% if key in year.transfers %}<small>{{ label }}</small>{% endif %}{% endfor %}</td><td>{% if year.gold_vat_rate is not None %}{{ year.gold_vat_rate|number }}٪{% else %}—{% endif %}</td><td><div class="actions">
+{% if request.fiscal_year.pk != year.pk %}<form method="post" action="{% url 'select_fiscal_year' year.pk %}">{% csrf_token %}<button class="button secondary compact">انتخاب سال</button></form>{% endif %}
+{% if perms.core.change_fiscalyear %}<a href="{% url 'edit_fiscal_year' year.pk %}">ویرایش</a>{% endif %}
+</div></td></tr>{% endfor %}
+</tbody></table>
+</div></section>
+{% endblock %}

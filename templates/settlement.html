@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% load ui %}
+{% block content %}
+<div class="page-heading"><div><a class="text-link back-link" href="{% url 'settlements' %}">{% icon 'chevron' 15 %} تسویه‌ها</a><h1>{{ record.get_direction_display }} {{ record.get_instrument_display }}</h1><p>سند {{ record.pk|fa }} · {{ record.date|jalali }}</p></div>{% if record.invoice and perms.invoices.view_invoice %}<a class="button secondary" href="{% url 'invoice' record.invoice_id %}">مشاهده فاکتور {{ record.invoice.number }}</a>{% endif %}</div>
+{% if record.voided_at %}<div class="flash error">ابطال شده در {{ record.voided_at|jalali }}. {{ record.void_reason }}</div>{% endif %}
+<section class="card details-grid">
+<div><span>طرف حساب</span><strong>{% if perms.contacts.view_contact %}<a href="{% url 'contact' record.contact_id %}">{{ record.contact.name }}</a>{% else %}{{ record.contact.name }}{% endif %}</strong></div>
+<div><span>روش پرداخت</span><strong>{{ record.method }}</strong></div>
+<div><span>مقدار مبادله</span><strong>{% if record.instrument == 'gold' %}{{ record.amount|number }} {{ record.unit }} · عیار {{ record.purity|fa }}{% elif record.instrument == 'usd' %}{% money record.amount "دلار" %}{% else %}{% money record.amount record.currency %}{% endif %}</strong></div>
+{% if record.grams %}<div><span>وزن پایه</span><strong>{{ record.grams|number }} گرم</strong></div>{% endif %}
+{% if record.usd_rate %}<div><span>نرخ دلار در زمان ثبت</span><strong>{% money record.usd_rate record.currency %}</strong></div>{% endif %}
+{% if record.gold_rate %}<div><span>نرخ طلا در زمان ثبت</span><strong>{% money record.gold_rate record.currency %}</strong></div>{% endif %}
+{% if record.cash_value is not None %}<div><span>معادل پولی</span><strong>{% money record.cash_value record.currency %}</strong></div>{% endif %}
+{% if record.invoice %}<div><span>اعمال‌شده به فاکتور</span><strong>{% if record.invoice.gold_purity %}{{ record.applied|number }} گرم با عیار {{ record.invoice.gold_purity|fa }}{% else %}{% money record.applied record.invoice.currency %}{% endif %}</strong></div>{% endif %}
+<div><span>ثبت‌کننده</span><strong>{{ record.created_by|default:"—" }}</strong></div>
+<div><span>توضیحات</span><strong>{{ record.notes|default:"—" }}</strong></div></section>
+{% if not record.voided_at and perms.settlements.void_settlement %}<details class="card form-panel danger-zone"><summary>ابطال تسویه</summary><form method="post" action="{% url 'cancel_settlement' record.pk %}">{% csrf_token %}{% include "fields.html" with form=reason %}<button class="button danger-button">ثبت سند معکوس</button></form></details>{% endif %}
+{% endblock %}
+
