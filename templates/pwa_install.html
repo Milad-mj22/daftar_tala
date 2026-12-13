@@ -1,0 +1,11 @@
+{% load ui %}
+<button type="button" class="button secondary compact pwa-install-trigger" data-pwa-install hidden aria-label="نصب برنامه" title="نصب برنامه">
+  {% icon 'download' 16 %}<span>نصب برنامه</span>
+</button>
+<dialog class="pwa-install-dialog" data-pwa-install-dialog aria-labelledby="pwa-install-title">
+  <div class="pwa-install-header">
+    <h2 id="pwa-install-title">نصب {{ app_name }}</h2>
+    <button class="icon-button" type="button" data-pwa-install-close aria-label="بستن" autofocus>{% icon 'close' 17 %}</button>
+  </div>
+  <p data-pwa-install-help></p>
+</dialog>

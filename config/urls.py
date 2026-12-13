@@ -10,6 +10,7 @@ from apps.contacts import views as contacts
 from apps.conversions import views as conversions
 from apps.core import views as core
 from apps.core import fiscal_views
+from apps.core import pwa
 from apps.core import share_views
 from apps.gold.views import market_prices
 from apps.inventory import views as inventory
@@ -23,6 +24,9 @@ def secure(route, view, name):
 
 
 urlpatterns = [
+    path("favicon.ico", pwa.favicon, name="favicon"),
+    path("manifest.webmanifest", pwa.manifest, name="pwa_manifest"),
+    path("service-worker.js", pwa.service_worker, name="pwa_service_worker"),
     path("admin/", admin.site.urls),
     path("login/", LoginView.as_view(redirect_authenticated_user=True), name="login"),
     path("logout/", LogoutView.as_view(), name="logout"),

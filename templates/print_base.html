@@ -1,5 +1,6 @@
 {% load static ui %}<!doctype html>
 <html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{{ title }} | {{ print_issuer.name|default:shop.name }}</title>
+<link rel="icon" href="{% static 'icons/favicon.ico' %}" sizes="any">
 {% if public_share %}<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">{% endif %}
 <style>
 @page{size:{{ paper }}{% if landscape %} landscape{% endif %};margin:7mm}
