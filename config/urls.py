@@ -57,6 +57,7 @@ urlpatterns = [
     secure("settlements/<int:pk>/void/", settlements.cancel_settlement, "cancel_settlement"),
     secure("inventory/", inventory.inventory, "inventory"),
     secure("inventory/new/", inventory.new_movement, "new_movement"),
+    secure("inventory/<int:pk>/cost/", inventory.movement_cost, "movement_cost"),
     secure("inventory/quote/", inventory.quote, "quote"),
     secure("conversions/", conversions.conversions, "conversions"),
     secure("conversions/new/", conversions.new_conversion, "new_conversion"),

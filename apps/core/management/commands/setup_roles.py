@@ -15,7 +15,8 @@ class Command(BaseCommand):
         manager_writes = writes | {
             "change_shop", "add_unit", "change_unit", "add_purity", "change_purity",
             "add_method", "change_method", "add_chargetype", "change_chargetype",
-            "change_stockquote", "add_entry", "void_invoice", "void_settlement", "add_fiscalyear", "change_fiscalyear",
+            "change_stockquote", "change_movement", "add_entry", "void_invoice", "void_settlement", "add_fiscalyear",
+            "change_fiscalyear",
         }
         groups = {
             "مشاهده‌گر": reads,

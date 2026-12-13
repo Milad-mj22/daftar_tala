@@ -1,0 +1,27 @@
+{% load ui %}
+<section class="card stacked" aria-labelledby="invoice-gross-heading">
+  <div class="card-head">
+    <div><h2 id="invoice-gross-heading">بهای تمام‌شده و سود ناخالص</h2>
+    <p>میانگین موزون بهای موجودی هر عیار در زمان فروش</p></div>
+    <a class="button secondary" href="{% url 'reports' %}?kind=gross_profit">{% icon 'report' 17 %} گزارش سود فروش</a>
+  </div>
+  <div class="summary-grid">
+    <div class="summary-item"><span>فروش بدون مالیات</span><strong>{% if gross.revenue is None %}نامشخص{% else %}{% money gross.revenue document.currency %}{% endif %}</strong></div>
+    <div class="summary-item"><span>بهای تمام‌شده</span><strong>{% if gross.cost is None %}نامشخص{% else %}{% money gross.cost document.currency %}{% endif %}</strong></div>
+    <div class="summary-item"><span>سود ناخالص</span><strong class="{{ gross.profit|signed }}">{% if gross.profit is None %}نامشخص{% else %}{% money gross.profit document.currency %}{% endif %}</strong></div>
+  </div>
+  {% if gross.cost is None %}<p class="note"><span>برای بعضی اقلام، وزن موجودی کافی نبوده یا بهای ورود در دسترس نیست. <a href="{% url 'inventory' %}">گردش موجودی را بررسی کنید</a>.</span></p>{% endif %}
+  {% if gross.revenue is None %}<p class="note">برای محاسبه معادل ریالی بعضی اقلام با تعهد طلایی، نرخ هر گرم در زمان صدور لازم است.</p>{% endif %}
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>کالا</th><th>عیار</th><th>فروش بدون مالیات</th><th>بهای تمام‌شده</th><th>سود ناخالص</th></tr></thead>
+      <tbody>
+      {% for line, amounts in gross_lines %}
+        <tr><td>{{ line.description }}</td><td>{{ line.purity|fa }}</td>
+          <td>{% money amounts.revenue document.currency %}</td><td>{% money amounts.cost document.currency %}</td>
+          <td class="{{ amounts.profit|signed }}">{% money amounts.profit document.currency %}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>

@@ -107,6 +107,33 @@ class WorkspaceTests(TestCase):
         self.assertContains(response, "از مانده فاکتور بیشتر است")
         self.assertFalse(Settlement.objects.exists())
 
+    def test_invoice_costing_uses_recorded_receipts_and_keeps_profit_internal(self):
+        response = self.client.post(reverse("new_movement"), {
+            "date": self.date, "token": uuid.uuid4(), "kind": "initial", "unit": self.gram.pk,
+            "purity": self.purity.pk, "weight": "۵", "cost_amount": "۱٬۰۰۰", "notes": "موجودی آغاز",
+        })
+        self.assertEqual(response.status_code, 302)
+        first = Movement.objects.get()
+        self.assertEqual(first.cost_amount, Decimal(1000))
+        second = Movement.objects.create(date=first.date, grams=Decimal(5), kind=Movement.Kind.IN,
+                                         purity=self.purity.value)
+        invoice = self.invoice()
+        page = self.client.get(reverse("invoice", args=[invoice.pk]))
+        self.assertIsNone(page.context["gross"].profit)
+        self.assertContains(page, "نامشخص")
+        response = self.client.post(reverse("movement_cost", args=[second.pk]), {"cost_amount": "۲,۰۰۰"})
+        self.assertEqual(response.status_code, 302)
+        page = self.client.get(reverse("invoice", args=[invoice.pk]))
+        self.assertEqual(page.context["gross"].cost, 1500)
+        self.assertEqual(page.context["gross"].profit, 4000)
+        self.assertContains(page, "۴,۰۰۰")
+        self.assertNotContains(self.client.get(reverse("print_invoice", args=[invoice.pk])), "سود ناخالص")
+        report_url = reverse("reports")
+        report = self.client.get(report_url, {"kind": "gross_profit", "start": self.date})
+        self.assertEqual(report.context["rows"][0][5].value, 4000)
+        self.assertEqual(self.client.get(report_url, {"kind": "gross_profit", "format": "xlsx"}).status_code, 200)
+        self.assertEqual(self.client.post(reverse("share_report"), {"kind": "gross_profit"}).status_code, 403)
+
     def test_batch_conversion_and_stock(self):
         token = uuid.uuid4()
         data = {
@@ -319,6 +346,8 @@ class WorkspaceTests(TestCase):
     def test_create_year_transfers_only_selected_balances_and_switches_scope(self):
         source = FiscalYear.objects.get()
         invoice = self.invoice()
+        Movement.objects.create(date=invoice.date, kind=Movement.Kind.IN, purity=752, grams=Decimal(2),
+                                cost_amount=Decimal(3500), cost_currency="ریال")
         for instrument, purity, currency, amount in [
             ("usd", None, "", "200"), ("gold", 752, "", "-3"), ("cash", None, "ریال", "2500"),
         ]:
@@ -338,7 +367,9 @@ class WorkspaceTests(TestCase):
         self.assertEqual(self.client.session["fiscal_year"], target.pk)
         opening = target.scope(self.person.entries.all()).get()
         self.assertEqual((opening.kind, opening.instrument, opening.amount), ("opening", "cash", Decimal(8000)))
-        self.assertEqual(target.scope(Movement.objects.all()).get().grams, Decimal("-5"))
+        transferred = target.scope(Movement.objects.all())
+        self.assertEqual(transferred.get(purity=750).grams, Decimal("-5"))
+        self.assertEqual(transferred.get(purity=752).cost_amount, Decimal(3500))
         self.assertEqual(self.client.get(reverse("invoice", args=[invoice.pk])).status_code, 404)
         self.assertContains(self.client.get(reverse("fiscal_years")), target.name)
         rejected = self.client.post(reverse("new_movement"), {

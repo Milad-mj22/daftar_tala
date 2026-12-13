@@ -54,6 +54,8 @@ def lookup(mapping, key):
 
 @register.filter
 def signed(value):
+    if value is None:
+        return "neutral"
     if value > 0:
         return "positive"
     if value < 0:

@@ -2,7 +2,8 @@
 <div class="page-heading"><div><h1>گزارش‌ها</h1><p>گزارش‌های خرید، فروش، حساب‌ها و موجودی</p></div></div>
 <div class="report-layout"><nav class="card report-nav" aria-label="انواع گزارش">{% for key, data in choices.items %}<a class="{% if kind == key %}current{% endif %}" href="?kind={{ key }}">{% icon data.2 18 %} {{ data.0 }}</a>{% endfor %}</nav>
 <section class="card"><div class="card-head"><h2>{{ title }}</h2></div>
-<form class="filters" id="report-filters" method="get" action="{% url 'reports' %}"><input type="hidden" name="kind" value="{{ kind }}">{% include "fields.html" %}<div class="actions"><button class="button primary">اعمال فیلتر</button><button class="button secondary" name="format" value="xlsx">{% icon 'download' 17 %} Excel</button><button class="button secondary" name="format" value="pdf">{% icon 'download' 17 %} PDF</button><button class="button secondary" type="submit" form="report-share-form">{% icon 'share' 17 %} اشتراک‌گذاری</button></div></form>
+<form class="filters" id="report-filters" method="get" action="{% url 'reports' %}"><input type="hidden" name="kind" value="{{ kind }}">{% include "fields.html" %}<div class="actions"><button class="button primary">اعمال فیلتر</button><button class="button secondary" name="format" value="xlsx">{% icon 'download' 17 %} Excel</button><button class="button secondary" name="format" value="pdf">{% icon 'download' 17 %} PDF</button>{% if allow_public_share %}<button class="button secondary" type="submit" form="report-share-form">{% icon 'share' 17 %} اشتراک‌گذاری</button>{% endif %}</div></form>
+{% if allow_public_share %}
 <form method="post" id="report-share-form" action="{% url 'share_report' %}" data-share-form data-share-filter-form="report-filters">
   {% csrf_token %}
   <input type="hidden" name="kind" value="{{ kind }}">
@@ -10,5 +11,8 @@
   {% for field in form %}<input type="hidden" name="{{ field.name }}" value="{{ field.value|default_if_none:'' }}">{% endfor %}
 </form>
 {% include "share_dialog.html" %}
+{% else %}
+<p class="note">سود ناخالص هر فاکتور از مبلغ فروش بدون مالیات و بهای موجودی هنگام فروش محاسبه می‌شود.</p>
+{% endif %}
 {% include "report_table.html" %}</section></div>
 {% endblock %}

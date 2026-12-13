@@ -17,6 +17,7 @@ from apps.core.models import Shop
 from apps.core.share_views import share_document, wants_json
 from apps.core.money import Money, money_amount
 from apps.gold.calculations import ZERO, exact_arithmetic, weight_in
+from apps.inventory.costing import inventory_costs, sale_profit
 from apps.inventory.models import Movement
 from apps.inventory.services import stock_prices, stock_totals
 from apps.invoices.models import Invoice, InvoiceType
@@ -36,6 +37,7 @@ REPORTS = {
     "usd": ("تسویه‌های دلاری", "settlements.view_settlement", "wallet"),
     "gold": ("تسویه‌های طلایی", "settlements.view_settlement", "logo"),
     "margin": ("سود و اجرت فاکتورها", "invoices.view_invoice", "report"),
+    "gross_profit": ("بهای تمام‌شده و سود فروش", "invoices.view_invoice", "report"),
     "vat": ("ارزش افزوده مصنوعات طلا", "invoices.view_invoice", "report"),
 }
 
@@ -68,6 +70,32 @@ def report_amount(value, instrument, currency):
 @exact_arithmetic
 def report_table(kind, filters, shop, year):
     person = filters.get("contact")
+    if kind == "gross_profit":
+        invoices = ranged(year.scope(Invoice.objects.filter(kind=InvoiceType.SALE)
+                                     .select_related("contact").prefetch_related("lines__charges")), filters)
+        if person:
+            invoices = invoices.filter(contact=person)
+        end = filters.get("end")
+        _, costs = inventory_costs(year, through=end)
+        rows = []
+        for invoice in invoices:
+            if invoice.voided_at and (end is None or (invoice.voided_on or timezone.localdate(invoice.voided_at)) <= end):
+                continue
+            totals, _ = sale_profit(invoice, invoice.lines.all(), costs)
+            if totals.cost is None and totals.revenue is None:
+                status = "بهای تمام‌شده و مبلغ فروش نامشخص"
+            elif totals.cost is None:
+                status = "بهای تمام‌شده نامشخص"
+            elif totals.revenue is None:
+                status = "مبلغ فروش نامشخص"
+            else:
+                status = "محاسبه‌شده"
+            rows.append([invoice.date, invoice.number, invoice.contact.name, *(
+                Money(amount, invoice.currency) for amount in (totals.revenue, totals.cost, totals.profit)
+            ), invoice.currency, status])
+        return ["تاریخ", "شماره", "طرف حساب", "فروش بدون مالیات", "بهای تمام‌شده",
+                "سود ناخالص", "واحد پول", "وضعیت محاسبه"], rows
+
     if kind == "vat":
         invoices = year.scope(Invoice.objects.filter(gold_vat_rate__isnull=False).select_related("contact")
                               .prefetch_related("lines__charges", "settlements"))
@@ -204,6 +232,8 @@ def report_table(kind, filters, shop, year):
 
 def report_context(request, parameters):
     choices = {key: value for key, value in REPORTS.items() if request.user.has_perm(value[1])}
+    if not request.user.has_perm("inventory.view_movement"):
+        choices.pop("gross_profit", None)
     if not choices:
         raise PermissionDenied
     kind = parameters.get("kind", next(iter(choices)))
@@ -219,7 +249,7 @@ def report_context(request, parameters):
     valid = form.is_valid()
     header, rows = report_table(kind, form.cleaned_data, shop, request.fiscal_year) if valid else ([], [])
     return {"title": title, "kind": kind, "choices": choices, "form": form, "header": header, "rows": rows,
-            "paper": shop.paper, "landscape": len(header) >= 7,
+            "paper": shop.paper, "landscape": len(header) >= 7, "allow_public_share": kind != "gross_profit",
             "filter_start": form.cleaned_data.get("start"), "filter_end": form.cleaned_data.get("end")}
 
 
@@ -240,6 +270,8 @@ def reports(request):
 
 @require_POST
 def share_report(request):
+    if request.POST.get("kind") == "gross_profit":
+        raise PermissionDenied
     context = report_context(request, request.POST)
     form = context["form"]
     expected_year = request.POST.get("fiscal_year")

@@ -192,7 +192,7 @@ def issue_invoice(header, items, user, fiscal_year=None):
                 rate=vat_rate, total=vat, taxable_amount=taxable, order=65535,
             ))
         LineCharge.objects.bulk_create(line_charges)
-        Movement.objects.create(invoice=invoice, date=date, kind=Movement.Kind.INVOICE, purity=line_purity,
+        Movement.objects.create(invoice=invoice, invoice_line=line, date=date, kind=Movement.Kind.INVOICE, purity=line_purity,
                                 grams=-direction * grams, notes=line.description, created_by=user)
         invoice.total += total
         weighted_purity += grams * line_purity

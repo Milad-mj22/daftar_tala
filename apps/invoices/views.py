@@ -23,6 +23,7 @@ from apps.gold.calculations import (
 )
 from apps.gold.market import market_snapshot
 from apps.gold.models import Purity
+from apps.inventory.costing import inventory_costs, sale_profit
 from apps.units.models import Unit
 from .forms import Charges, InvoiceForm, LinePreviewForm, Lines, add_invoice_form_row
 from .models import ChargeType, Invoice, InvoiceType
@@ -202,8 +203,12 @@ def new_invoice(request):
 @permission_required("invoices.view_invoice", raise_exception=True)
 def invoice(request, pk):
     document = get_object_or_404(request.fiscal_year.scope(Invoice.objects.select_related("contact", "created_by")), pk=pk)
-    return render(request, "invoice.html", {"title": f"فاکتور {document.number}", "document": document,
-                                          "reason": ReasonForm(), **invoice_summary(document)})
+    context = {"title": f"فاکتور {document.number}", "document": document,
+               "reason": ReasonForm(), **invoice_summary(document)}
+    if document.kind == InvoiceType.SALE and not document.voided_at and request.user.has_perm("inventory.view_movement"):
+        _, costs = inventory_costs(request.fiscal_year, through=document.date)
+        context["gross"], context["gross_lines"] = sale_profit(document, context["lines"], costs)
+    return render(request, "invoice.html", context)
 
 
 @permission_required("invoices.void_invoice", raise_exception=True)

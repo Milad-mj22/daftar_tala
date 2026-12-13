@@ -8,9 +8,10 @@ from django.utils import timezone
 from apps.accounting.services import balances
 from apps.contacts.models import Contact
 from apps.conversions.services import record_batch
-from apps.core.models import Shop
+from apps.core.models import FiscalYear, Shop
 from apps.gold.models import Purity
 from apps.inventory.models import Movement
+from apps.inventory.costing import inventory_costs, sale_profit
 from apps.inventory.services import stock_totals
 from apps.settlements.models import Method, Settlement
 from apps.settlements.services import record_settlement, reverse_settlement
@@ -59,6 +60,27 @@ class DocumentTests(TestCase):
         self.assertEqual(balances(self.contact.entries.all()), expected)
         self.assertEqual(stock_totals(Movement.objects.all()), {750: 0})
         self.assertEqual(Settlement.objects.filter(voided_at__isnull=False).count(), 3)
+
+    def test_sales_cost_uses_purchase_currency_and_excludes_sales_tax(self):
+        shop = Shop.current()
+        shop.currency = "تومان"
+        shop.save(update_fields=["currency"])
+        self.issue(kind="purchase", price="50")
+        shop.currency = "ریال"
+        shop.save(update_fields=["currency"])
+        self.issue(kind="purchase", price="700")
+        tax = ChargeType.objects.create(name="مالیات", basis="fixed", category="tax")
+        item = LineInput(dict(description="شمش", item_type="", weight=D(20), unit=self.gram,
+                              purity=self.purity, gram_price=D(800), notes=""),
+                         [dict(type=tax, rate=D(1000))])
+        invoice = self.issue(items=[item])
+        year = FiscalYear.objects.get()
+        _, costs = inventory_costs(year)
+        totals, _ = sale_profit(invoice, invoice.lines.prefetch_related("charges"), costs)
+        self.assertEqual((totals.revenue, totals.cost, totals.profit), (16000, 12000, 4000))
+        void_invoice(invoice, self.user, "ابطال")
+        stock, _ = inventory_costs(year)
+        self.assertEqual((stock[750].grams, stock[750].amount), (40, 24000))
 
     def test_purchase_gold_conversion_and_independent_dollars(self):
         invoice = self.issue(purity=self.purity, kind="purchase")

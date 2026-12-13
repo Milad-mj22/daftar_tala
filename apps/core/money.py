@@ -8,6 +8,8 @@ IRANIAN_CURRENCY_RATES = {"ریال": Decimal(1), "تومان": Decimal(10)}
 
 @exact_arithmetic
 def convert_iranian_currency(value, source, target):
+    if value is None:
+        return None
     if source == target:
         return value
     if source in IRANIAN_CURRENCY_RATES and target in IRANIAN_CURRENCY_RATES:

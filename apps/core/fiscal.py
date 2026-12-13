@@ -8,7 +8,7 @@ from django.utils import timezone
 
 from apps.core.audit import audit
 from apps.core.models import FiscalYear, Shop
-from apps.gold.calculations import ZERO, exact_arithmetic
+from apps.gold.calculations import ZERO, exact_arithmetic, rounded
 
 TRANSFER_CHOICES = (
     ("cash", "مانده ریالی و تومانی طرف حساب‌ها"),
@@ -53,8 +53,8 @@ def validate_fiscal_write(year, date, *, shop_locked=False):
 def create_year(data, user):
     from apps.accounting.models import Entry
     from apps.conversions.models import Conversion
+    from apps.inventory.costing import COST_CURRENCY, inventory_costs
     from apps.inventory.models import Movement
-    from apps.inventory.services import stock_totals
     from apps.invoices.models import Invoice
     from apps.settlements.models import Settlement
 
@@ -98,11 +98,13 @@ def create_year(data, user):
             for (contact, instrument, purity, currency), amount in balances.items() if amount
         ])
         if "stock" in transfers:
-            totals = stock_totals(source.scope(Movement.objects.all()))
+            stock, _ = inventory_costs(source)
             Movement.objects.bulk_create([
-                Movement(purity=purity, grams=grams, kind=Movement.Kind.INITIAL,
+                Movement(purity=purity, grams=pool.grams, kind=Movement.Kind.INITIAL,
+                         cost_amount=rounded(pool.amount, 12) if pool.amount is not None else None,
+                         cost_currency=COST_CURRENCY if pool.amount is not None else "",
                          date=start, notes=notes, created_by=user)
-                for purity, grams in totals.items() if grams
+                for purity, pool in stock.items() if pool.grams
             ])
     audit(user, year, "ایجاد سال مالی", year.name)
     return year
