@@ -9,10 +9,12 @@ from zipfile import ZipFile
 from xml.etree import ElementTree
 
 from django.contrib.auth import get_user_model
+from django.contrib.staticfiles import finders
 from django.test import Client, TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 import jdatetime
+from PIL import Image
 
 from apps.contacts.models import Contact
 from apps.accounting.models import Entry
@@ -413,6 +415,29 @@ class WorkspaceTests(TestCase):
         self.assertEqual(other.post(reverse("revoke_share", args=[document.pk])).status_code, 404)
         self.assertRedirects(self.client.post(reverse("revoke_share", args=[document.pk])), reverse("shared_documents"))
         self.assertEqual(Client().get(public_url).status_code, 404)
+
+    def test_pwa_is_available_before_login_with_installable_icons(self):
+        guest = Client()
+        manifest_url = reverse("pwa_manifest")
+        response = guest.get(manifest_url)
+        self.assertEqual(response.headers["Content-Type"], "application/manifest+json")
+        manifest = response.json()
+        self.assertEqual(manifest["name"], "دفتر طلا")
+        self.assertEqual(manifest["start_url"], reverse("dashboard"))
+        self.assertEqual(manifest["display"], "standalone")
+        for icon in manifest["icons"]:
+            file = finders.find(icon["src"].removeprefix("/static/"))
+            self.assertIsNotNone(file)
+            with Image.open(file) as image:
+                self.assertEqual(image.size, tuple(map(int, icon["sizes"].split("x"))))
+        landing = guest.get(reverse("login"))
+        self.assertContains(landing, manifest_url)
+        self.assertContains(landing, "نصب برنامه")
+        self.assertRedirects(guest.get("/favicon.ico"), "/static/icons/favicon.ico", fetch_redirect_response=False)
+        worker = guest.get(reverse("pwa_service_worker"))
+        self.assertEqual(worker.headers["Cache-Control"], "no-cache")
+        self.assertContains(worker, 'request.method !== "GET"')
+        self.assertNotContains(worker, "caches.open")
 
     def test_gold_vat_charges_only_taxable_services_and_is_reported(self):
         FiscalYear.objects.update(gold_vat_rate=Decimal(10))

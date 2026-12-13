@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#142622">
   <title>{% if title %}{{ title }} | {% endif %}{{ app_name }}</title>
-  <link rel="stylesheet" href="{% static 'css/app.css' %}?v=13">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}?v=14">
+  {% include "pwa_head.html" %}
   <script defer src="{% static 'js/app.js' %}?v=13"></script>
 </head>
 <body data-base-currency="{{ shop.currency }}" data-app-name="{{ app_name }}">
@@ -44,6 +44,7 @@
       <div class="top-actions">
         {% if request.fiscal_year %}<a class="fiscal-chip" href="{% url 'fiscal_years' %}" aria-label="تغییر سال مالی {{ request.fiscal_year.name }}">{% icon 'calendar' 16 %}<span>{{ request.fiscal_year.name }}</span>{% icon 'down' 13 %}</a>{% endif %}
         {% if today %}<span class="date-chip">{% icon 'calendar' 17 %}<time datetime="{{ today|date:'Y-m-d' }}">{{ today|jalali }}</time></span>{% endif %}
+        {% include "pwa_install.html" %}
         {% if perms.invoices.add_invoice %}<a class="button primary compact" href="{% url 'new_invoice' %}">{% icon 'plus' 18 %}<span>صدور فاکتور</span></a>{% endif %}
       </div>
     </header>

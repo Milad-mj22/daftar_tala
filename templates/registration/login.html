@@ -1,8 +1,9 @@
-{% load static ui %}<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ورود | {{ app_name }}</title><link rel="stylesheet" href="{% static 'css/app.css' %}"></head>
+{% load static ui %}<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ورود | {{ app_name }}</title><link rel="stylesheet" href="{% static 'css/app.css' %}?v=14">{% include "pwa_head.html" %}</head>
 <body class="login-page"><main class="login-shell">
   <section class="login-brand"><span class="brand-mark">{% icon 'logo' 32 %}</span><h1>{{ app_name }}<span class="brand-dot">.</span></h1><p>حسابداری تخصصی طلا</p><div class="login-ornament" aria-hidden="true">{% icon 'logo' 255 %}</div></section>
   <section class="login-form"><h2>ورود به حساب کاربری</h2><p>نام کاربری و رمز عبور خود را وارد کنید.</p>
     <form method="post">{% csrf_token %}{% include "fields.html" with form=form %}<input type="hidden" name="next" value="{{ next }}"><button class="button primary" type="submit">ورود به {{ app_name }} {% icon 'left' 17 %}</button></form>
+    {% include "pwa_install.html" %}
     {% if talasanj_api_enabled %}<p><a class="text-link" href="https://talasanj.info">قیمت‌ها از طلاسنج</a></p>{% endif %}
   </section>
 </main></body></html>

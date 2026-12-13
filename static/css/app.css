@@ -272,6 +272,14 @@ textarea { resize: vertical; }
 .share-link-row input { min-width: 0; font-size: 12px; }
 .share-fields .share-local { margin: 0; font-size: 11px; }
 .share-ready { max-width: 640px; }
+.pwa-install-dialog { width: min(390px, calc(100vw - 28px)); padding: 18px; border: 1px solid var(--border); border-radius: 16px; color: var(--ink); background: white; box-shadow: 0 18px 65px #182f2940; }
+.pwa-install-dialog::backdrop { background: #172f2675; }
+.pwa-install-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 8px; }
+.pwa-install-dialog p { color: var(--muted); line-height: 1.8; }
+@media (max-width: 540px) {
+  .topbar .pwa-install-trigger { padding-inline: 8px; }
+  .topbar .pwa-install-trigger span { display: none; }
+}
 .note { background: #f7f2e7; color: #795b27; border-color: #eee2c9; }
 .repeat-row { margin-bottom: 11px; padding: 12px; border: 1px solid var(--border); border-radius: 12px; background: #fafbf9; }
 .repeat-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; color: #35604a; }
