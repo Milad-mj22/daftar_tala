@@ -3,7 +3,7 @@ from dataclasses import dataclass
 from decimal import Decimal
 
 from apps.core.money import convert_iranian_currency
-from apps.gold.calculations import INVOICE_REFERENCE_PURITY, ZERO, exact_arithmetic, rounded
+from apps.gold.calculations import ZERO, exact_arithmetic, rounded
 from apps.invoices.models import ChargeType
 from .models import Movement
 
@@ -49,8 +49,7 @@ def line_amount(line, invoice, *, sale):
     if invoice.gold_purity:
         if not line.gram_price:
             return None
-        # A gold obligation records the weight owed, including fees at 752 fineness.
-        grams = line.grams + line.gold_fees_752 * INVOICE_REFERENCE_PURITY / line.purity
+        grams = line.grams + line.gold_fees * invoice.reference_purity / line.purity
         return rounded(max(ZERO, grams) * line.gram_price, invoice.scale, invoice.rounding)
     if sale:
         return line.total - sum((charge.total for charge in line.charges.all()

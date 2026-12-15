@@ -4,7 +4,7 @@ from functools import wraps
 
 ZERO = Decimal(0)
 WEIGHT_STEP = Decimal("0.000000000001")
-INVOICE_REFERENCE_PURITY = 752
+INVOICE_REFERENCE_PURITY = 750
 ROUNDING = {"half_up": ROUND_HALF_UP, "half_even": ROUND_HALF_EVEN, "down": ROUND_DOWN}
 
 

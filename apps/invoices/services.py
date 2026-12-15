@@ -14,7 +14,7 @@ from apps.core.fiscal import validate_fiscal_write
 from apps.core.money import decimal_text
 from apps.core.models import Shop
 from apps.gold.calculations import (
-    Charge, INVOICE_REFERENCE_PURITY, ZERO, convert_weight, exact_arithmetic, gold_percentage, grams_from, price_line,
+    Charge, ZERO, convert_weight, exact_arithmetic, gold_percentage, grams_from, price_line,
     rounded,
 )
 from apps.inventory.models import Movement
@@ -77,8 +77,8 @@ def invoice_summary(invoice, as_of=None):
             if charge.taxable_amount is not None:
                 taxable_total += charge.taxable_amount
                 gold_vat_total += charge.total
-    base_752 = sum((line.grams_752 for line in lines), ZERO)
-    fees_752 = sum((line.gold_fees_752 for line in lines), ZERO)
+    reference_base = sum((line.reference_grams for line in lines), ZERO)
+    gold_fees = sum((line.gold_fees for line in lines), ZERO)
     paid = sum((settlement.applied for settlement in invoice.settlements.all()
                 if (as_of is None or settlement.date <= as_of)
                 and (not settlement.voided_at or (as_of and
@@ -87,7 +87,7 @@ def invoice_summary(invoice, as_of=None):
     return {
         "lines": lines, "weights": dict(weights), "total_weight": sum(weights.values(), ZERO),
         "charges": dict(charges), "base": sum((line.base for line in lines), ZERO),
-        "base_752": base_752, "fees_752": fees_752, "total_752": base_752 + fees_752,
+        "reference_base": reference_base, "gold_fees": gold_fees, "reference_total": reference_base + gold_fees,
         "taxable_total": taxable_total, "gold_vat_total": gold_vat_total,
         "paid": paid, "remaining": ZERO if voided else invoice.due - paid,
     }
@@ -137,8 +137,8 @@ def issue_invoice(header, items, user, fiscal_year=None):
     )
     direction = 1 if kind == InvoiceType.SALE else -1
     weighted_purity = ZERO
-    base_752 = ZERO
-    fees_752 = ZERO
+    reference_base = ZERO
+    gold_fees = ZERO
     factors = {unit.code: unit.grams for unit in Unit.objects.filter(code__in=["mithqal", "sot"])}
     for position, item in enumerate(items, start=1):
         data = item.data
@@ -165,7 +165,7 @@ def issue_invoice(header, items, user, fiscal_year=None):
             mithqal_factor=factors["mithqal"], sot_factor=factors["sot"], grams=grams,
             purity=line_purity, gram_price=data["gram_price"], base=base, total=total, notes=data["notes"],
         )
-        equivalents = line.grams_752
+        equivalents = line.reference_grams
         line_fees = ZERO
         money_amounts = iter(amounts)
         line_charges = []
@@ -196,12 +196,12 @@ def issue_invoice(header, items, user, fiscal_year=None):
                                 grams=-direction * grams, notes=line.description, created_by=user)
         invoice.total += total
         weighted_purity += grams * line_purity
-        base_752 += equivalents
-        fees_752 += line_fees
-    if purity == INVOICE_REFERENCE_PURITY:
-        invoice.due = base_752 + fees_752
+        reference_base += equivalents
+        gold_fees += line_fees
+    if purity == invoice.reference_purity:
+        invoice.due = reference_base + gold_fees
     elif purity:
-        invoice.due = convert_weight(weighted_purity + fees_752 * INVOICE_REFERENCE_PURITY, 1, purity)
+        invoice.due = convert_weight(weighted_purity + gold_fees * invoice.reference_purity, 1, purity)
     else:
         invoice.due = invoice.total
     invoice.save(update_fields=["total", "due", "updated_at"])

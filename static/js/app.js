@@ -267,7 +267,7 @@ function updateInvoicePreview(row, output) {
       const result = await request.json();
       if (controller.signal.aborted || row.hidden) return;
       grams.textContent = result.grams ? `${result.grams} گرم` : "—";
-      equivalent.textContent = result.equivalent_752 ? `تبدیل‌شده به عیار ۷۵۲ · ${result.equivalent_752} گرم` : "";
+      equivalent.textContent = result.equivalent ? `تبدیل‌شده به عیار ${result.reference_purity} · ${result.equivalent} گرم` : "";
       if (result.gold_total) equivalent.textContent += ` · با درصد طلایی ${result.gold_total} گرم`;
       total.textContent = result.total ? `${result.total} ${result.currency}` : "—";
       words.textContent = result.total_words ?? "";

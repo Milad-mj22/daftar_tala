@@ -172,7 +172,7 @@ def weight_preview(request):
                 parser = NumberField()
                 fees = sum((gold_percentage(equivalent, parser.clean(rate)) for rate in rates), ZERO)
                 response.update({"gold_fees": weight(fees, shop), "gold_total": weight(equivalent + fees, shop)})
-            response["equivalent_752"] = weight(equivalent, shop)
+            response.update({"equivalent": weight(equivalent, shop), "reference_purity": INVOICE_REFERENCE_PURITY})
         elif source and target:
             source_value = Purity.objects.get(pk=int(source), active=True).value
             target_value = Purity.objects.get(pk=int(target), active=True).value

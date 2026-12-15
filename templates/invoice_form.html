@@ -6,7 +6,7 @@
   {% if row_error %}<p class="flash error" role="alert">{{ row_error }}</p>{% endif %}
   <section class="card form-panel"><h2>اطلاعات فاکتور</h2>{% include "fields.html" %}{% if perms.contacts.add_contact %}<a class="text-link" href="{% url 'new_contact' %}" target="_blank" rel="noopener">تعریف طرف حساب در زبانه جدید {% icon 'left' 15 %}</a>{% endif %}</section>
   <section class="card form-panel" data-formset="lines" data-empty-token="__prefix__">
-    <h2>ردیف‌های فاکتور</h2><p class="form-hint">وزن هر کالا به عیار ۷۵۲ تبدیل می‌شود. «درصد طلایی» به وزن معادل اضافه می‌شود و برای ثبت آن باید فاکتور تعهد طلایی داشته باشد.</p>{{ lines.management_form }}{% if not adding_row %}{{ lines.non_form_errors }}{% endif %}
+    <h2>ردیف‌های فاکتور</h2><p class="form-hint">وزن هر کالا به عیار {{ reference_purity|fa }} تبدیل می‌شود. «درصد طلایی» به وزن معادل اضافه می‌شود و برای ثبت آن باید فاکتور تعهد طلایی داشته باشد.</p>{{ lines.management_form }}{% if not adding_row %}{{ lines.non_form_errors }}{% endif %}
     <div data-rows>{% for row, modifiers in line_sets %}{% include "invoice_row.html" with row=row modifiers=modifiers index=forloop.counter %}{% endfor %}</div>
     <template data-empty>{% include "invoice_row.html" with row=empty_line modifiers=empty_charges %}</template>
     <button type="submit" class="button secondary" name="add_row" value="lines" formnovalidate data-add>{% icon 'plus' 18 %} افزودن کالا</button>

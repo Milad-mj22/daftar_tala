@@ -16,7 +16,7 @@ class ChargeType(models.Model):
         RATE = "rate", "درصد نرخ هر گرم"
         RUNNING = "running", "درصد جمع جاری"
         FIXED = "fixed", "مبلغ ثابت"
-        GOLD = "gold_752", "درصد وزن معادل عیار ۷۵۲"
+        GOLD = "gold_752", "درصد وزن معادل عیار مبنا"
 
     class Category(models.TextChoices):
         LABOR = "labor", "اجرت"
@@ -52,6 +52,7 @@ class Invoice(Tracked):
     rounding = models.CharField(max_length=12, default="half_up")
     currency = models.CharField(max_length=20, default="تومان")
     gold_purity = models.PositiveSmallIntegerField(null=True, blank=True)
+    reference_purity = models.PositiveSmallIntegerField(default=INVOICE_REFERENCE_PURITY)
     due = ExactDecimal()
     gold_vat_rate = ExactDecimal(null=True, blank=True)
     voided_on = models.DateField(null=True, blank=True)
@@ -99,18 +100,18 @@ class Line(models.Model):
         return weight_in(self.grams, self.sot_factor)
 
     @property
-    def grams_752(self):
-        return convert_weight(self.grams, self.purity, INVOICE_REFERENCE_PURITY)
+    def reference_grams(self):
+        return convert_weight(self.grams, self.purity, self.invoice.reference_purity)
 
     @property
     @exact_arithmetic
-    def gold_fees_752(self):
+    def gold_fees(self):
         return sum((charge.gold_grams for charge in self.charges.all()), ZERO)
 
     @property
     @exact_arithmetic
-    def total_grams_752(self):
-        return self.grams_752 + self.gold_fees_752
+    def total_reference_grams(self):
+        return self.reference_grams + self.gold_fees
 
 
 class LineCharge(models.Model):

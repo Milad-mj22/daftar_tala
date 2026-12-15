@@ -209,35 +209,42 @@ class WorkspaceTests(TestCase):
         self.assertEqual(added_item.context["line_sets"][1][0]["unit"].value(), str(self.gram.pk))
         self.assertFalse(Invoice.objects.exists())
 
-    def test_invoice_gold_percentage_is_added_to_752_obligation(self):
+    def test_invoice_gold_percentage_is_added_to_750_obligation(self):
         url = reverse("new_invoice")
-        self.assertEqual(self.client.get(url).context["form"]["gold_purity"].value(), self.target.pk)
+        self.assertEqual(self.client.get(url).context["form"]["gold_purity"].value(), self.purity.pk)
         charge = ChargeType.objects.get(basis=ChargeType.Basis.GOLD)
         data = {
             "token": uuid.uuid4(), "contact": self.person.pk, "date": self.date, "kind": "sale",
             **self.management("lines", 1), **self.management("charges-0", 1),
-            "lines-0-description": "انگشتر", "lines-0-weight": "۱۰۰", "lines-0-unit": self.gram.pk,
-            "lines-0-purity": self.purity.pk, "lines-0-gram_price": 1000,
+            "lines-0-description": "انگشتر", "lines-0-weight": "۷۵", "lines-0-unit": self.gram.pk,
+            "lines-0-purity": self.target.pk, "lines-0-gram_price": 1000,
             "charges-0-0-type": charge.pk, "charges-0-0-rate": "۱۰",
         }
         rejected = self.client.post(url, data)
         self.assertContains(rejected, "عیار تعهد طلایی فاکتور را انتخاب کنید")
         self.assertFalse(Invoice.objects.exists())
-        response = self.client.post(url, {**data, "gold_purity": self.target.pk})
+        response = self.client.post(url, {**data, "gold_purity": self.purity.pk})
         self.assertEqual(response.status_code, 302)
         invoice = Invoice.objects.get()
         line = invoice.lines.get()
-        self.assertEqual(line.grams_752, Decimal("99.734042553191"))
-        self.assertEqual(line.charges.get().gold_grams, Decimal("9.973404255319"))
-        self.assertEqual(invoice.due, Decimal("109.707446808510"))
-        self.assertEqual(invoice.total, Decimal("100000"))
-        self.assertEqual(invoice.movements.get().grams, Decimal("-100"))
+        self.assertEqual(invoice.reference_purity, 750)
+        self.assertEqual(line.reference_grams, Decimal("75.2"))
+        self.assertEqual(line.charges.get().gold_grams, Decimal("7.52"))
+        self.assertEqual(invoice.due, Decimal("82.72"))
+        self.assertEqual(invoice.total, Decimal("75000"))
+        self.assertEqual(invoice.movements.get().grams, Decimal("-75"))
         self.assertEqual(invoice.entries.get().amount, invoice.due)
-        self.assertContains(self.client.get(reverse("print_invoice", args=[invoice.pk])), "تبدیل‌شده به عیار ۷۵۲")
+        self.assertContains(self.client.get(reverse("print_invoice", args=[invoice.pk])), "تبدیل‌شده به عیار ۷۵۰")
         preview = self.client.get(reverse("weight_preview"), {
-            "invoice": "1", "source": self.purity.pk, "amount": "۱۰۰", "unit": self.gram.pk, "gold_rate": "۱۰",
+            "invoice": "1", "source": self.target.pk, "amount": "۷۵", "unit": self.gram.pk, "gold_rate": "۱۰",
         })
-        self.assertEqual(preview.json()["gold_total"], "۱۰۹٫۷۰۷")
+        self.assertEqual(preview.json()["gold_total"], "۸۲٫۷۲")
+        line_preview = self.client.post(reverse("invoice_line_preview"), {
+            "weight": "75", "unit": self.gram.pk, "purity": self.target.pk,
+            **self.management("charges", 1), "charges-0-type": charge.pk, "charges-0-rate": "10",
+        }).json()
+        self.assertEqual(line_preview["reference_purity"], "۷۵۰")
+        self.assertEqual(line_preview["gold_total"], preview.json()["gold_total"])
 
     def test_selected_purity_rate_uses_talasanj_and_shop_currency(self):
         url = reverse("invoice_gram_rate", args=[self.target.pk])

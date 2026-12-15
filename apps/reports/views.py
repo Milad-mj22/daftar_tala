@@ -15,8 +15,9 @@ from apps.core.forms import DateRange
 from apps.core.exports import excel_response, pdf_response
 from apps.core.models import Shop
 from apps.core.share_views import share_document, wants_json
+from apps.core.templatetags.ui import fa
 from apps.core.money import Money, money_amount
-from apps.gold.calculations import ZERO, exact_arithmetic, weight_in
+from apps.gold.calculations import INVOICE_REFERENCE_PURITY, ZERO, convert_weight, exact_arithmetic, weight_in
 from apps.inventory.costing import inventory_costs, sale_profit
 from apps.inventory.models import Movement
 from apps.inventory.services import stock_prices, stock_totals
@@ -139,7 +140,7 @@ def report_table(kind, filters, shop, year):
             if kind == "margin":
                 row.extend(Money(summary["charges"].get(key, ZERO), invoice.currency)
                            for key in ("labor", "profit", "discount", "tax"))
-                row.append(summary["fees_752"])
+                row.append(convert_weight(summary["gold_fees"], invoice.reference_purity, INVOICE_REFERENCE_PURITY))
             elif kind == "unpaid":
                 instrument = Instrument.GOLD if invoice.gold_purity else Instrument.CASH
                 row.extend(report_amount(value, instrument, invoice.currency)
@@ -151,7 +152,7 @@ def report_table(kind, filters, shop, year):
             rows.append(row)
         extras = {"trade": ["گرم", "جمع فاکتور", "واحد", "وضعیت"],
                   "unpaid": ["تعهد", "تسویه", "مانده", "واحد"],
-                  "margin": ["اجرت", "سود", "تخفیف", "مالیات", "اجرت طلایی (گرم عیار ۷۵۲)"]}
+                  "margin": ["اجرت", "سود", "تخفیف", "مالیات", f"اجرت طلایی (گرم عیار {fa(INVOICE_REFERENCE_PURITY)})"]}
         return headers + extras[kind], rows
 
     if kind in {"debt", "credit", "ledger"}:

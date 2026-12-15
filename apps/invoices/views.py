@@ -17,7 +17,7 @@ from apps.core.forms import DateRange, JALALI_MAX_YEAR, JALALI_MIN_YEAR, ReasonF
 from apps.core.models import Shop
 from apps.core.money import Money, convert_iranian_currency, decimal_text, grouped_money
 from apps.core.share_views import share_document
-from apps.core.templatetags.ui import weight
+from apps.core.templatetags.ui import fa, weight
 from apps.gold.calculations import (
     INVOICE_REFERENCE_PURITY, ZERO, convert_weight, exact_arithmetic, gold_percentage, grams_from, rounded, weight_in,
 )
@@ -92,7 +92,7 @@ def invoice_line_preview(request):
     if not purity:
         return JsonResponse(response)
     equivalent = convert_weight(grams, purity.value, INVOICE_REFERENCE_PURITY)
-    response["equivalent_752"] = weight(equivalent, shop)
+    response.update({"equivalent": weight(equivalent, shop), "reference_purity": fa(INVOICE_REFERENCE_PURITY)})
     formset = Charges(request.POST, prefix="charges")
     if not formset.is_valid():
         return JsonResponse({**response, "error": "نوع و مقدار اجرت یا درصد را بررسی کنید."})
@@ -196,7 +196,7 @@ def new_invoice(request):
             row_error = "فاکتور ثبت نشد. موارد مشخص‌شده در فرم را بررسی کنید."
     return render(request, "invoice_form.html", {
         "title": "صدور فاکتور", "form": form, "lines": lines, "line_sets": sets, "empty_line": lines.empty_form,
-        "empty_charges": Charges(prefix="charges-ROWINDEX"), "adding_row": bool(row_action), "row_error": row_error,
+        "reference_purity": INVOICE_REFERENCE_PURITY, "empty_charges": Charges(prefix="charges-ROWINDEX"), "adding_row": bool(row_action), "row_error": row_error,
     })
 
 
